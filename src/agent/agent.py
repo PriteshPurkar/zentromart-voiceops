@@ -56,7 +56,7 @@ You must follow these rules strictly:
         messages = [{"role": "system", "content": dynamic_system}]
         messages.extend(self.history[-6:]) # Keep last 3 turns for context
         
-        # Append user message with strict instruction to use tools if needed
+        # Append user message
         messages.append({"role": "user", "content": user_message})
         
         client = get_llm_client()
@@ -70,7 +70,7 @@ You must follow these rules strictly:
                 tools=tools_schema,
                 tool_choice="auto",
                 temperature=0.1,
-                max_tokens=300,
+                max_tokens=500, # INCREASED from 300 to prevent empty tool calls
             )
             
             response_message = response.choices[0].message
@@ -84,10 +84,11 @@ You must follow these rules strictly:
                     function_name = tool_call.function.name
                     function_args = json.loads(tool_call.function.arguments)
                     
-                    print(f"[DEBUG] LLM called tool: {function_name} with {function_args}")
+                    print(f"\n[DEBUG] LLM called tool: {function_name} with {function_args}")
                     
                     # Execute the tool
                     function_response = self.tools.execute_tool(function_name, function_args)
+                    print(f"[DEBUG] Tool returned: {function_response}")
                     
                     # Append tool result to messages
                     messages.append({
@@ -101,8 +102,14 @@ You must follow these rules strictly:
                 
             # If no tool calls, we have the final text response
             reply = response_message.content
+            print(f"[DEBUG] LLM Final Response: {reply}")
+            
             if not reply or not reply.strip():
-                reply = "I'm sorry, I didn't quite catch that."
+                # If Groq returned empty but we just ran a tool, force a fallback based on the tool result
+                if len(messages) > 0 and messages[-1]["role"] == "tool":
+                     reply = "I looked up your order, but I'm having trouble formulating a response. Could you please clarify your question?"
+                else:
+                     reply = "I'm sorry, I didn't quite catch that."
             
             # Update history
             self.history.append({"role": "user", "content": user_message})
