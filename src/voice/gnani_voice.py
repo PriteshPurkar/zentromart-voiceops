@@ -15,7 +15,7 @@ from src.config import (
     GNANI_TTS_LANGUAGE,
     PATHS
 )
-from src.agent.agent import SupportAgent
+#from src.agent.agent import SupportAgent
 
 class VoiceAgent:
     def __init__(self):
@@ -25,7 +25,7 @@ class VoiceAgent:
         # Initialize Gnani clients
         self.stt = GnaniSTTClient()
         self.tts = GnaniTTSClient()
-        self.agent = SupportAgent()
+        #self.agent = SupportAgent()
         self.outputs_dir = PATHS.outputs
         self.outputs_dir.mkdir(parents=True, exist_ok=True)
 
