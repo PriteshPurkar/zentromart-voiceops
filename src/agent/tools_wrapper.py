@@ -12,8 +12,9 @@ from tools import lookup_order, create_ticket
 
 class ToolManager:
     def __init__(self):
-        # In-memory store for verified orders during this session
         self.verified_orders = {}
+        # NEW: Track failed attempts per order_id in this session
+        self.failed_attempts = {}
 
     def verify_and_lookup(self, order_id: str, verification_value: str = None) -> dict:
         """Attempts to look up an order. Requires verification if not already done."""
