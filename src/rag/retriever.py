@@ -21,7 +21,9 @@ class RetrievedChunk:
 class Retriever:
     def __init__(self):
         if not INDEX_FILE.exists() or not META_FILE.exists():
-            raise FileNotFoundError("Index not found. Run `python -m src.rag.index` first.")
+            print("Index files not found. Building from kb/*.md...")
+            from src.rag.index import build_index
+            build_index()
             
         # Load FAISS and metadata
         self.index = faiss.read_index(str(INDEX_FILE))

@@ -5,11 +5,23 @@ Loads .env, exposes paths, constants, and provider switches.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
+
+# 1. Streamlit Secrets Bridge (Must happen first!)
+try:
+    import streamlit as st
+    # Bridge Streamlit secrets to environment variables for the rest of your code
+    # This allows deployment on Streamlit Cloud without a .env file
+    for key in ["GROQ_API_KEY", "GNANI_API_KEY", "OPENAI_API_KEY"]:
+        if key in st.secrets and not os.getenv(key):
+            os.environ[key] = st.secrets[key]
+except ImportError:
+    # If streamlit isn't installed (e.g., running pure backend scripts), just skip
+    pass
 
 # ---------------------------------------------------------------
 # Project root = parent of src/
@@ -18,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Load .env from project root (no-op if missing)
 load_dotenv(ROOT / ".env")
+
 
 # ---------------------------------------------------------------
 # The dataset's fixed "today" — 20 October 2026.

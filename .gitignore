@@ -14,21 +14,12 @@ __pycache__/
 venv/
 .venv/
 
-# Data & artifacts (dataset is supplied separately, don't commit)
-data/
-kb/
-practice/
+# Ignore generated runtime files ONLY
 tools/tickets_created.csv
 sample_outputs/
-*.faiss
-*.pkl
-*.index
-cache/
-
-# Audio / media
+test_audio_batch/
 *.wav
 *.mp3
-*.mp4
 !demo.mp4
 
 # OS
@@ -38,3 +29,4 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
